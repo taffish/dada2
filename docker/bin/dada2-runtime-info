@@ -1,0 +1,22 @@
+#!/usr/bin/env Rscript
+
+cat("component\tversion\n")
+cat("R\t", as.character(getRversion()), "\n", sep = "")
+cat("Bioconductor\t", as.character(BiocManager::version()), "\n", sep = "")
+
+packages <- c(
+  "dada2",
+  "Biostrings",
+  "ShortRead",
+  "Rcpp",
+  "RcppParallel",
+  "IRanges",
+  "XVector",
+  "BiocGenerics",
+  "ggplot2",
+  "reshape2"
+)
+
+for (pkg in packages) {
+  cat(pkg, "\t", as.character(utils::packageVersion(pkg)), "\n", sep = "")
+}
