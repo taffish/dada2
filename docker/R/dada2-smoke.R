@@ -1,10 +1,9 @@
 args <- commandArgs(trailingOnly = TRUE)
 outdir <- if (length(args) >= 1) args[[1]] else file.path(tempdir(), paste0("taf-dada2-smoke-", Sys.getpid()))
 
-if (dir.exists(outdir)) {
-  unlink(outdir, recursive = TRUE, force = TRUE)
-}
-dir.create(outdir, recursive = TRUE, showWarnings = FALSE)
+link <- Sys.readlink(outdir)
+if (file.exists(outdir) || (!is.na(link) && nzchar(link))) stop("output already exists; choose a fresh directory")
+stopifnot(dir.create(outdir, recursive = TRUE, showWarnings = FALSE))
 
 suppressPackageStartupMessages({
   library(dada2)

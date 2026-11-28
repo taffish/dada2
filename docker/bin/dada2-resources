@@ -1,0 +1,2 @@
+#!/bin/sh
+exec python3 /opt/dada2/share/dada2-resources.py "$@"

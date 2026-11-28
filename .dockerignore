@@ -1,0 +1,6 @@
+.git
+target
+.DS_Store
+*.fasl
+*.dx64fsl
+*.lx64fsl

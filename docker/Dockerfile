@@ -1,95 +1,56 @@
-FROM bioconductor/bioconductor_docker:RELEASE_3_23
+# Pin the official multi-platform R/Bioconductor base, not only its moving tag.
+# If unavailable, audit a replacement and rebuild both native platforms.
+FROM bioconductor/bioconductor_docker:RELEASE_3_24@sha256:4d674c1916aecfe940d95a8135fa67f2529aa431364fb3b7ff2d23a52a8ed363 AS dependencies
 
-ARG BIOCONDUCTOR_VERSION=3.23
-ARG R_VERSION=4.6.0
-ARG DADA2_VERSION=1.40.0
-ARG DADA2_SHA256=1d23d4f22b52ded3e33f273be6246045ffed1d8ed3f1d706c488eb884a0a30ae
-
+ARG BIOCONDUCTOR_VERSION=3.24
+ARG R_VERSION=4.6.2
+ARG DADA2_VERSION=1.42.0
+ARG DADA2_SHA256=a686934eda0b7552401817c986d32ac04281125e9c687b0ce638989f2e0c8049
 LABEL maintainer="taffish@163.com"
-
 USER root
-ENV DEBIAN_FRONTEND=noninteractive
-ENV BIOCONDUCTOR_VERSION=${BIOCONDUCTOR_VERSION}
-ENV R_VERSION=${R_VERSION}
-ENV DADA2_VERSION=${DADA2_VERSION}
+ENV BIOCONDUCTOR_VERSION=${BIOCONDUCTOR_VERSION} R_VERSION=${R_VERSION} DADA2_VERSION=${DADA2_VERSION}
 
-RUN set -eux; \
-    for attempt in 1 2 3 4 5; do \
-      if apt-get -o Acquire::Retries=3 update \
-       && apt-get -o Acquire::Retries=3 install -y --no-install-recommends \
-            bash \
-            ca-certificates \
-            coreutils \
-            curl \
-            file \
-            g++ \
-            gcc \
-            grep \
-            gzip \
-            libc-bin \
-            make \
-            sed \
-            tar; then \
-        break; \
-      fi; \
-      if [ "${attempt}" = "5" ]; then exit 1; fi; \
-      apt-get clean; \
-      rm -rf /var/lib/apt/lists/*; \
-      sleep 5; \
-    done; \
-    rm -rf /var/lib/apt/lists/*
+# Bioconductor/CRAN dependency repositories may change or retire archives.
+# The package inventory is a receipt, not a complete input lock. On drift,
+# diagnose the actual package and validate a successor; do not disable checks.
+RUN Rscript -e 'options(repos=c(CRAN="https://cloud.r-project.org"), timeout=600); stopifnot(as.character(getRversion())==Sys.getenv("R_VERSION"), as.character(BiocManager::version())==Sys.getenv("BIOCONDUCTOR_VERSION")); pkgs <- c("Biostrings","ShortRead","Rcpp","RcppParallel","IRanges","XVector","BiocGenerics","ggplot2","reshape2"); missing <- pkgs[!vapply(pkgs, requireNamespace, logical(1), quietly=TRUE)]; if(length(missing)) BiocManager::install(missing, version=Sys.getenv("BIOCONDUCTOR_VERSION"), ask=FALSE, update=FALSE, Ncpus=2); stopifnot(all(vapply(pkgs, requireNamespace, logical(1), quietly=TRUE)))'
 
-SHELL ["/bin/bash", "-o", "pipefail", "-c"]
-
-RUN Rscript -e 'options(repos = c(CRAN = "https://cloud.r-project.org")); if (!requireNamespace("BiocManager", quietly = TRUE)) install.packages("BiocManager"); stopifnot(as.character(BiocManager::version()) == Sys.getenv("BIOCONDUCTOR_VERSION")); repos <- BiocManager::repositories(); ap <- available.packages(repos = repos); deps <- tools::package_dependencies("dada2", db = ap, which = c("Depends", "Imports", "LinkingTo"), recursive = TRUE)[["dada2"]]; deps <- setdiff(deps, c("R", "methods", "parallel")); missing <- deps[!vapply(deps, requireNamespace, logical(1), quietly = TRUE)]; if (length(missing)) BiocManager::install(missing, ask = FALSE, update = FALSE, Ncpus = 2); missing <- deps[!vapply(deps, requireNamespace, logical(1), quietly = TRUE)]; if (length(missing)) stop("missing R package dependencies after install: ", paste(missing, collapse = ", "))'
-
-RUN set -eux; \
+# The release-specific archive is checksum-bound but upstream availability is not.
+# Restore the exact verified archive or audit a new app release; never substitute devel.
+RUN set -eu; \
     curl --retry 5 --retry-delay 2 --retry-all-errors -fsSL \
-      "https://bioconductor.org/packages/release/bioc/src/contrib/dada2_${DADA2_VERSION}.tar.gz" \
-      -o /tmp/dada2.tar.gz; \
+      "https://bioconductor.org/packages/3.24/bioc/src/contrib/dada2_${DADA2_VERSION}.tar.gz" -o /tmp/dada2.tar.gz; \
     echo "${DADA2_SHA256}  /tmp/dada2.tar.gz" | sha256sum -c -; \
     R CMD INSTALL /tmp/dada2.tar.gz; \
     mkdir -p /opt/dada2/share/doc/dada2 /opt/dada2/share/licenses/dada2 /opt/dada2/share/testdata; \
     tar -xzf /tmp/dada2.tar.gz -C /tmp; \
-    install -m 0644 /tmp/dada2/README.md /opt/dada2/share/doc/dada2/README.md; \
-    install -m 0644 /tmp/dada2/DESCRIPTION /opt/dada2/share/doc/dada2/DESCRIPTION; \
-    install -m 0644 /tmp/dada2/NEWS /opt/dada2/share/doc/dada2/NEWS; \
+    for name in README.md DESCRIPTION NEWS; do install -m 0644 "/tmp/dada2/$name" "/opt/dada2/share/doc/dada2/$name"; done; \
     install -m 0644 /tmp/dada2/inst/CITATION /opt/dada2/share/doc/dada2/CITATION; \
     install -m 0644 /tmp/dada2/LICENSE /opt/dada2/share/licenses/dada2/LICENSE; \
-    { \
-      printf "upstream_github=https://github.com/benjjneb/dada2\n"; \
-      printf "upstream_bioconductor=https://bioconductor.org/packages/dada2/\n"; \
-      printf "bioconductor_version=%s\n" "${BIOCONDUCTOR_VERSION}"; \
-      printf "package_version=%s\n" "${DADA2_VERSION}"; \
-      printf "source_tarball=https://bioconductor.org/packages/release/bioc/src/contrib/dada2_%s.tar.gz\n" "${DADA2_VERSION}"; \
-      printf "source_tarball_sha256=%s\n" "${DADA2_SHA256}"; \
-    } > /opt/dada2/share/doc/dada2/source.txt; \
+    printf 'source=https://bioconductor.org/packages/3.24/bioc/src/contrib/dada2_%s.tar.gz\nsha256=%s\nbioconductor=%s\n' "${DADA2_VERSION}" "${DADA2_SHA256}" "${BIOCONDUCTOR_VERSION}" > /opt/dada2/share/doc/dada2/source.txt; \
     rm -rf /tmp/dada2 /tmp/dada2.tar.gz
 
+FROM dependencies AS runtime
 COPY docker/bin/ /opt/dada2/bin/
-COPY docker/R/dada2-smoke.R /opt/dada2/share/testdata/dada2-smoke.R
-
+COPY docker/R/ /opt/dada2/share/testdata/
+COPY src/resource_validation.py src/resource_catalog.json docker/dada2-resources.py /opt/dada2/share/
+COPY docker/resource_fixture.py docker/test-resource-safety.py docker/test-resources.py /opt/dada2/share/
 ENV PATH=/opt/dada2/bin:${PATH}
 
-RUN set -eux; \
-    chmod 0755 /opt/dada2/bin/dada2-runtime-info; \
-    chmod 0644 /opt/dada2/share/testdata/dada2-smoke.R
-
-RUN set -eux; \
-    Rscript --version 2>&1 | grep -F "Rscript (R) version ${R_VERSION}" >/dev/null; \
-    Rscript -e "stopifnot(as.character(BiocManager::version()) == '${BIOCONDUCTOR_VERSION}'); stopifnot(as.character(packageVersion('dada2')) == '${DADA2_VERSION}')"; \
+# Keep complete directory traversal permissions. Analysis and plots are runtime
+# tests, never strict build-time numeric, GUI or rendering requirements.
+RUN set -eu; \
+    chmod 0755 /opt/dada2 /opt/dada2/bin /opt/dada2/share /opt/dada2/share/testdata /opt/dada2/share/doc /opt/dada2/share/doc/dada2 /opt/dada2/share/licenses /opt/dada2/share/licenses/dada2; \
+    chmod 0755 /opt/dada2/bin/dada2-*; \
+    chmod 0644 /opt/dada2/share/*.py /opt/dada2/share/*.json /opt/dada2/share/testdata/*.R; \
+    Rscript -e 'stopifnot(as.character(getRversion())==Sys.getenv("R_VERSION"), as.character(BiocManager::version())==Sys.getenv("BIOCONDUCTOR_VERSION"), as.character(packageVersion("dada2"))==Sys.getenv("DADA2_VERSION")); suppressPackageStartupMessages(library(dada2)); p <- installed.packages(fields=c("License","Repository")); write.table(p[,c("Package","Version","License","Repository","Built")], "/opt/dada2/installed-packages.tsv", sep="\t", row.names=FALSE, quote=TRUE)'; \
     dada2-runtime-info > /opt/dada2/runtime-versions.tsv; \
-    grep -F "Bioconductor	${BIOCONDUCTOR_VERSION}" /opt/dada2/runtime-versions.tsv >/dev/null; \
-    grep -F "dada2	${DADA2_VERSION}" /opt/dada2/runtime-versions.tsv >/dev/null; \
-    Rscript -e "pkgs <- c('dada2','Biostrings','ShortRead','Rcpp','RcppParallel','IRanges','XVector','BiocGenerics','ggplot2','reshape2'); missing <- pkgs[!vapply(pkgs, requireNamespace, logical(1), quietly = TRUE)]; if (length(missing)) stop('missing R packages: ', paste(missing, collapse = ','))"; \
-    Rscript /opt/dada2/share/testdata/dada2-smoke.R /tmp/taf-dada2-build-smoke; \
-    test -s /tmp/taf-dada2-build-smoke/sequence_table_nochim.tsv; \
-    test -s /tmp/taf-dada2-build-smoke/taxonomy.tsv; \
-    test -s /tmp/taf-dada2-build-smoke/filter_track.tsv; \
-    grep -F "dada2_version	${DADA2_VERSION}" /tmp/taf-dada2-build-smoke/smoke_summary.tsv >/dev/null; \
-    rm -rf /tmp/taf-dada2-build-smoke
+    dada2-resources --help; \
+    dada2-resources --list > /dev/null; \
+    dpkg-query -W > /opt/dada2/system-packages.tsv; \
+    chmod 0644 /opt/dada2/*.tsv
 
-WORKDIR /root
-
-ENV TAFFISH_ENV=TAFFISH
-ENV TAFFISH_NAME=dada2
+WORKDIR /tmp
+ENV TAFFISH_ENV=TAFFISH TAFFISH_NAME=dada2
+# Do not start the inherited base-image RStudio service.
+CMD ["Rscript", "--help"]

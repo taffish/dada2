@@ -1,72 +1,84 @@
-dada2 1.40.0-r1
+dada2 1.42.0-r1
 
 Purpose:
-  DADA2 is an R/Bioconductor package for exact amplicon sequence variant
-  inference from high-throughput amplicon FASTQ data. This TAFFISH app provides
-  a pinned R 4.6.0 / Bioconductor 3.23 runtime with DADA2 1.40.0 installed.
+  Run DADA2 R scripts for amplicon denoising, paired-end merging and
+  classification. You supply the reads, script and classification references.
 
 Usage:
-  taf-dada2 Rscript your_dada2_pipeline.R
+  taf-dada2 Rscript pipeline.R
+  taf-dada2 Rscript '"analysis with spaces.R"' '"output with spaces"'
   taf-dada2 dada2-runtime-info
-  taf-dada2 R
+  taf-dada2 -- --help
 
-Common R entry points:
-  filterAndTrim       Filter and trim demultiplexed FASTQ files.
-  learnErrors         Learn sample-specific or dataset-level error rates.
-  dada                Infer exact sequence variants from dereplicated reads.
-  mergePairs          Merge paired-end inferred sequences.
-  makeSequenceTable   Build sample-by-ASV abundance tables.
-  removeBimeraDenovo  Remove chimeric sequence variants.
-  assignTaxonomy      Assign taxonomy with a user-provided training set.
-  assignSpecies       Assign species by exact matching against a reference.
+Common tasks:
+  Filter and infer ASVs: use filterAndTrim, learnErrors, dada and makeSequenceTable.
+  Merge pairs / remove chimeras: mergePairs and removeBimeraDenovo.
+  Classify: assignTaxonomy or assignSpecies with the appropriate FASTA.
+  Save QC plots: write plotQualityProfile / plotErrors objects to PNG or PDF.
 
-Packaged commands:
-  R                   Interactive R session inside the DADA2 runtime.
-  Rscript             Run R scripts inside the DADA2 runtime.
-  dada2-runtime-info  Print R, Bioconductor, DADA2, and dependency versions.
+Required inputs:
+  Demultiplexed FASTQ, optional paired reads, and a project R script.
+  Classification also needs a compatible taxonomy or species reference.
 
-Command-mode note:
-  DADA2 is an R package, not an upstream command-line program. Use explicit
-  command-mode calls such as:
-    taf-dada2 Rscript pipeline.R
-  For quick package and dependency version checks, use:
-    taf-dada2 dada2-runtime-info
-  Put project R code in a script file rather than relying on complex shell
-  quoting for inline R expressions.
+Resources:
+  No production database or default network download is bundled.
+  List fixed references: taf-dada2 dada2-resources --list
+  Plan one member (no writes/network):
+    taf-dada2 dada2-resources --db-root /resource-setup/1.42 \
+      --resource rdp-19-genus --dry-run
+  Missing files fail. Enable setup HTTPS only with --allow-network, or use
+  --archive-dir archives for original files under your project directory.
+  Repeat --resource for explicitly selected members; no full-family download.
 
-Inputs:
-  FASTQ files          Usually demultiplexed amplicon reads, optionally gzipped.
-  taxonomy references  User-provided RDP/SILVA/GTDB-style training FASTA files.
-  R scripts            Project-specific DADA2 workflow scripts.
+Backend-specific setup:
+  mkdir -p "$HOME/.local/share/taffish/databases/dada2"
+  Docker:
+    TAFFISH_CONTAINER_BACKEND=docker TAFFISH_DADA2_DB_AUTO_MOUNT=0 \
+      TAFFISH_DOCKER_RUN_ARGS="--user $(id -u):$(id -g) --volume=\"$HOME/.local/share/taffish/databases/dada2:/resource-setup\"" \
+      taf-dada2 dada2-resources --db-root /resource-setup/1.42 \
+        --resource rdp-19-genus --allow-network
+  Podman:
+    TAFFISH_CONTAINER_BACKEND=podman TAFFISH_DADA2_DB_AUTO_MOUNT=0 \
+      TAFFISH_PODMAN_RUN_ARGS="--userns keep-id --user $(id -u):$(id -g) --volume=\"$HOME/.local/share/taffish/databases/dada2:/resource-setup\"" \
+      taf-dada2 dada2-resources --db-root /resource-setup/1.42 \
+        --resource rdp-19-genus --allow-network
+  Apptainer:
+    TAFFISH_CONTAINER_BACKEND=apptainer TAFFISH_DADA2_DB_AUTO_MOUNT=0 \
+      TAFFISH_APPTAINER_RUN_ARGS="--bind=\"$HOME/.local/share/taffish/databases/dada2:/resource-setup\"" \
+      taf-dada2 dada2-resources --db-root /resource-setup/1.42 \
+        --resource rdp-19-genus --allow-network
+
+Resource use and recovery:
+  Discovery uses the personal root above, then /usr/local/share/taffish/databases/
+  dada2/1.42 and /opt/taffish/databases/dada2/1.42. All members must validate.
+  TAFFISH_DADA2_DB_PATH selects a different root.
+  TAFFISH_DADA2_DB_AUTO_MOUNT=0 disables discovery (only 0 or 1 is accepted).
+  The verified root is read-only at /dada2-resources on every backend.
+  Your script still selects the FASTA, e.g. /dada2-resources/rdp-19-genus/
+  rdp_19_toGenus_trainset.fa.gz. Automatic discovery requires host Python 3.
+  Verify: taf-dada2 dada2-resources --db-root /dada2-resources --verify
+  Retry interrupted setup with the same command; --force resets only bad cache,
+  never old installed members. A stale install.active claim after a host crash
+  needs inspection; do not blindly delete it. See README for shared installation,
+  custom recipes, manual mounts, licenses and crash recovery.
 
 Key outputs:
-  filtered FASTQ       Outputs from filterAndTrim or fastqFilter.
-  ASV table            Sample-by-sequence table from makeSequenceTable.
-  nonchimera table     Output after removeBimeraDenovo.
-  taxonomy table       Output from assignTaxonomy or assignSpecies.
-  plots and summaries  R-generated QC plots and tables from user scripts.
+  Filtered reads, ASV/classification tables, R objects and plots written by your script.
 
-Platform and resources:
-  Built on bioconductor/bioconductor_docker:RELEASE_3_23 for linux/amd64 and
-  linux/arm64. DADA2 can be CPU and memory intensive on large datasets; tune
-  multithread and pooling options in your R script.
+Immediate notes:
+  Use explicit Rscript, not "taf-dada2 pipeline.R".
+  Command mode is shell-based; keep literal quotes for paths with spaces.
+  For values containing shell syntax (e.g. semicolons or dollar signs), use an
+  input file read by your R script; --compile shows the generated shell.
+  Choose thread settings in your R script. No GUI/service port is needed.
 
-Boundaries:
-  This app does not provide a new DADA2 CLI. It exposes the upstream R package.
-  It does not bundle production taxonomy databases, QIIME2 wrappers, phyloseq
-  workflows, report templates, or project-specific pipeline defaults.
-
-Detailed documentation:
-  https://benjjneb.github.io/dada2/
-  https://benjjneb.github.io/dada2/tutorial.html
-  https://bioconductor.org/packages/dada2/
+More help:
+  taf-dada2 dada2-resources --help
+  https://github.com/taffish/dada2
 
 Wrapper options:
-  taf-dada2 --help       Show this TAFFISH help.
-  taf-dada2 --version    Show TAFFISH wrapper version.
-  taf-dada2 --compile    Compile the TAFFISH wrapper.
-  taf-dada2 Rscript      Run Rscript in the DADA2 runtime.
-
-Notes:
-  Smoke tests use only package-bundled tiny example data. Production taxonomy
-  references and project datasets must be supplied by the user.
+  taf-dada2 --help       Show this usage help.
+  taf-dada2 --version    Show wrapper version.
+  taf-dada2 --compile    Print the generated wrapper shell.
+  taf-dada2 -- --help    Show Rscript help.
+  taf-dada2 -- --version Show Rscript version.

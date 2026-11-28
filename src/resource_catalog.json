@@ -1,0 +1,79 @@
+{
+  "silva-138.2-species": {
+    "id": "silva-138.2-species",
+    "version": "138.2",
+    "filename": "silva_v138.2_assignSpecies.fa.gz",
+    "url": "https://zenodo.org/api/records/14169026/files/silva_v138.2_assignSpecies.fa.gz/content",
+    "checksum": "md5:62fd939bd1aa9832d2089847f9f0b87d",
+    "size": 69899323,
+    "license": "CC-BY-4.0",
+    "attribution": "Silva taxonomic training data formatted for DADA2 (Silva version 138.2); Benjamin Callahan; DOI 10.5281/zenodo.14169026; cite the original reference database.",
+    "purpose": "assignSpecies"
+  },
+  "silva-138.2-genus": {
+    "id": "silva-138.2-genus",
+    "version": "138.2",
+    "filename": "silva_nr99_v138.2_toGenus_trainset.fa.gz",
+    "url": "https://zenodo.org/api/records/14169026/files/silva_nr99_v138.2_toGenus_trainset.fa.gz/content",
+    "checksum": "md5:1764e2a36b4500ccb1c7d5261948a414",
+    "size": 139996892,
+    "license": "CC-BY-4.0",
+    "attribution": "Silva taxonomic training data formatted for DADA2 (Silva version 138.2); Benjamin Callahan; DOI 10.5281/zenodo.14169026; cite the original reference database.",
+    "purpose": "assignTaxonomy"
+  },
+  "silva-138.2-taxonomy-species": {
+    "id": "silva-138.2-taxonomy-species",
+    "version": "138.2",
+    "filename": "silva_nr99_v138.2_toSpecies_trainset.fa.gz",
+    "url": "https://zenodo.org/api/records/14169026/files/silva_nr99_v138.2_toSpecies_trainset.fa.gz/content",
+    "checksum": "md5:e0455a1a7de820039d684aad2053e937",
+    "size": 141016498,
+    "license": "CC-BY-4.0",
+    "attribution": "Silva taxonomic training data formatted for DADA2 (Silva version 138.2); Benjamin Callahan; DOI 10.5281/zenodo.14169026; cite the original reference database.",
+    "purpose": "assignTaxonomy"
+  },
+  "rdp-19-taxonomy-species": {
+    "id": "rdp-19-taxonomy-species",
+    "version": "19",
+    "filename": "rdp_19_toSpecies_trainset.fa.gz",
+    "url": "https://zenodo.org/api/records/14168771/files/rdp_19_toSpecies_trainset.fa.gz/content",
+    "checksum": "md5:951c6d90f1bcc893411f0624b34663f5",
+    "size": 6490464,
+    "license": "CC-BY-4.0",
+    "attribution": "RDP taxonomic training data formatted for DADA2 (RDP release 19 - update 2023-08-23); Benjamin Callahan; DOI 10.5281/zenodo.14168771; cite the original reference database.",
+    "purpose": "assignTaxonomy"
+  },
+  "rdp-19-genus": {
+    "id": "rdp-19-genus",
+    "version": "19",
+    "filename": "rdp_19_toGenus_trainset.fa.gz",
+    "url": "https://zenodo.org/api/records/14168771/files/rdp_19_toGenus_trainset.fa.gz/content",
+    "checksum": "md5:390b8a359c45648adf538e72a1ee7e28",
+    "size": 6272191,
+    "license": "CC-BY-4.0",
+    "attribution": "RDP taxonomic training data formatted for DADA2 (RDP release 19 - update 2023-08-23); Benjamin Callahan; DOI 10.5281/zenodo.14168771; cite the original reference database.",
+    "purpose": "assignTaxonomy"
+  },
+  "gg2-2024.09-genus": {
+    "id": "gg2-2024.09-genus",
+    "version": "2024.09",
+    "filename": "gg2_2024_09_toGenus_trainset.fa.gz",
+    "url": "https://zenodo.org/api/records/14169078/files/gg2_2024_09_toGenus_trainset.fa.gz/content",
+    "checksum": "md5:82a2571c9ff5009cbd2f3fded79069ed",
+    "size": 67750660,
+    "license": "CC-BY-4.0",
+    "attribution": "Greengenes2 training data formatted for DADA2 (Greengenes2 release version 2024.09); Benjamin Callahan; DOI 10.5281/zenodo.14169078; cite the original reference database.",
+    "purpose": "assignTaxonomy"
+  },
+  "gg2-2024.09-taxonomy-species": {
+    "id": "gg2-2024.09-taxonomy-species",
+    "version": "2024.09",
+    "filename": "gg2_2024_09_toSpecies_trainset.fa.gz",
+    "url": "https://zenodo.org/api/records/14169078/files/gg2_2024_09_toSpecies_trainset.fa.gz/content",
+    "checksum": "md5:fa78bff5f6c34c826e5c6a87cef49a58",
+    "size": 69059212,
+    "license": "CC-BY-4.0",
+    "attribution": "Greengenes2 training data formatted for DADA2 (Greengenes2 release version 2024.09); Benjamin Callahan; DOI 10.5281/zenodo.14169078; cite the original reference database.",
+    "purpose": "assignTaxonomy"
+  }
+}

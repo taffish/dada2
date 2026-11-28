@@ -1,2 +1,0 @@
-<taf-app:container:ghcr.io/taffish/dada2:1.40.0-r1>
-Rscript ::*ARGV*::

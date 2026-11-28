@@ -1,0 +1,48 @@
+[package]
+name = "dada2"
+kind = "tool"
+version = "1.42.0"
+release = 1
+license = "Apache-2.0"
+main = "src/main.taf"
+
+[meta]
+domain = "bio"
+categories = ["microbiome", "amplicon-analysis", "bioconductor", "asv", "taxonomy"]
+keywords = ["DADA2", "dada2", "Bioconductor", "R", "amplicon", "ASV", "microbiome", "16S", "ITS", "FASTQ", "taxonomy", "chimera"]
+description = "Bioconductor DADA2 1.42.0 R runtime for exact amplicon sequence variant inference, chimera removal, and taxonomy assignment."
+
+[repository]
+url = "https://github.com/taffish/dada2"
+
+[command]
+name = "taf-dada2"
+
+[runtime]
+pipe = true
+command_mode = true
+
+[container]
+image = "ghcr.io/taffish/dada2:1.42.0-r1"
+dockerfile = "docker/Dockerfile"
+build_platforms = "linux/amd64,linux/arm64"
+
+[upstream]
+name = "DADA2"
+type = "official"
+repo = "benjjneb/dada2"
+homepage = "https://benjjneb.github.io/dada2/"
+manual = "https://benjjneb.github.io/dada2/tutorial.html"
+release_url = "https://bioconductor.org/packages/3.24/bioc/html/dada2.html"
+downloads = "https://bioconductor.org/packages/3.24/bioc/src/contrib/dada2_1.42.0.tar.gz"
+version = "1.42.0"
+license = "LGPL (DESCRIPTION: LGPL-2; LICENSE: LGPL-3.0)"
+citation = "Callahan et al. 2016, DADA2: High-resolution sample inference from Illumina amplicon data, Nature Methods"
+doi = "10.1038/nmeth.3869"
+watch = "manual"
+
+[smoke]
+backend = "docker"
+timeout = 900
+exist = ["R", "Rscript", "dada2-runtime-info", "dada2-resources", "python3", "curl", "bash", "grep", "gzip", "mktemp"]
+test = ["set -eu; version=$(Rscript --version 2>&1); test \"$version\" = 'Rscript (R) version 4.6.2 (2026-10-29)'; Rscript -e 'stopifnot(as.character(getRversion()) == \"4.6.2\", as.character(BiocManager::version()) == \"3.24\", as.character(packageVersion(\"dada2\")) == \"1.42.0\")'; info=$(dada2-runtime-info); printf '%s\\n' \"$info\" | grep -Fx 'dada2\t1.42.0' >/dev/null","Rscript -e 'pkgs <- c(\"dada2\",\"Biostrings\",\"ShortRead\",\"Rcpp\",\"RcppParallel\",\"IRanges\",\"XVector\",\"BiocGenerics\",\"ggplot2\",\"reshape2\"); stopifnot(all(vapply(pkgs, requireNamespace, logical(1), quietly=TRUE)))'","Rscript -e 'fs <- c(\"filterAndTrim\",\"learnErrors\",\"derepFastq\",\"dada\",\"mergePairs\",\"makeSequenceTable\",\"removeBimeraDenovo\",\"assignTaxonomy\",\"assignSpecies\",\"addSpecies\",\"plotQualityProfile\",\"plotErrors\"); stopifnot(all(vapply(fs, exists, logical(1), where=asNamespace(\"dada2\"), inherits=FALSE)))'","set -eu; t=$(mktemp -d /tmp/dada2-single.XXXXXX); Rscript /opt/dada2/share/testdata/dada2-smoke.R \"$t/output\"; test -s \"$t/output/sequence_table_nochim.tsv\"; test -s \"$t/output/taxonomy.tsv\"; grep -F 'dada2_version\t1.42.0' \"$t/output/smoke_summary.tsv\" >/dev/null","set -eu; t=$(mktemp -d /tmp/dada2-paired.XXXXXX); Rscript /opt/dada2/share/testdata/dada2-paired-smoke.R \"$t/output\"; test -s \"$t/output/paired_asv.tsv\"; test -s \"$t/output/quality.pdf\"; test -s \"$t/output/errors.pdf\"","dada2-resources --help >/dev/null && dada2-resources --list | python3 -c 'import json,sys; c=json.load(sys.stdin); assert len(c)==7; assert all(v[\"license\"] and v[\"checksum\"] and v[\"purpose\"] for v in c.values())'","python3 -B /opt/dada2/share/test-resources.py","python3 -B /opt/dada2/share/test-resource-safety.py"]

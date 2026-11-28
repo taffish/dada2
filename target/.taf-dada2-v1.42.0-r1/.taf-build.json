@@ -1,0 +1,6 @@
+{
+  "artifact": "taf-dada2-v1.42.0-r1",
+  "schema": "taffish.build/v1",
+  "source_sha256": "add6c5b664f71842de14afb15683d5641ac66d9a733086fdfd5113f0c16ad0f4",
+  "wrapper_sha256": "8967b11dde9ecda6815eaa4902c4b6e5892ba83840d22ebfc0c3a2cbfbbc5bd6"
+}
