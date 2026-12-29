@@ -1,42 +1,39 @@
-# dada2
+# DADA2
 
-`dada2` packages the unmodified official DADA2 R package for TAFFISH.
+Run your own DADA2 script to process amplicon reads and produce sequence variant tables.
 
-- Command: `taf-dada2`; kind: `tool`; version: `1.42.0-r1`
-- Image: `ghcr.io/taffish/dada2:1.42.0-r1`
-- R 4.6.2 / Bioconductor 3.24; native Linux amd64 and arm64
-- Packaging: Apache-2.0; upstream LGPL metadata inconsistency is noted below
-- [Official tutorial](https://benjjneb.github.io/dada2/tutorial.html)
+> If you use TAFFISH in your research, please [cite the TAFFISH paper](https://doi.org/10.1093/bioinformatics/btag825).
 
-## What this app packages
+**TAFFISH Tool** · `dada2` · `1.42.0-r1` · [Upstream](https://benjjneb.github.io/dada2/) · [TAFFISH Hub](https://taffish.github.io/en/apps/dada2/1.42.0-r1/)
 
-DADA2 1.42.0 is installed from the official Bioconductor 3.24 release archive,
-SHA256 `a686934eda0b7552401817c986d32ac04281125e9c687b0ce638989f2e0c8049`.
-The multi-platform official Bioconductor base is digest-pinned in the Dockerfile.
-Required R dependencies include Biostrings, ShortRead, Rcpp, RcppParallel and
-ggplot2. `dada2-runtime-info` prints installed runtime versions.
-Source identity, documentation and licenses are under `/opt/dada2/share`;
-R and system package inventories are under `/opt/dada2`.
+**[Installation](#installation) · [Quick Start](#quick-start) · [Usage](#usage) · [Inputs and Outputs](#inputs-and-outputs) · [Technical Details](#technical-details) · [Citation](#license-and-citation)**
 
-The base and main source are fixed, but dependency repositories can change or
-retire files. Package inventories are receipts, not a complete dependency lock
-or a promise of indefinitely identical rebuilds. A missing or changed input
-must be audited, not silently substituted or accepted by disabling checks.
+## Installation
 
-## Scope
+New to TAFFISH? [Install TAFFISH](https://github.com/taffish/taffish-docs/blob/main/en/quick-start.en.md#install-taffish) and prepare a supported container backend first.
 
-Use ordinary R scripts for filtering, error learning, dereplication, ASV
-inference, paired-end merging, chimera removal, taxonomy/species assignment
-and upstream QC plots. This is not a new pipeline CLI and does not choose
-scientific thresholds, trimming policies or taxonomy databases for you.
+Container platforms: `linux/amd64`, `linux/arm64`.
 
-No production database, QIIME2, phyloseq pipeline, HTML report framework,
-Jupyter, RStudio server or unrelated graphical service is provided.
-DADA2's native plotting functions produce R/ggplot objects; save PNG/PDF in
-your script and open them outside the container. No port or browser service
-is required. The base image's RStudio service is not started.
+```sh
+taf update
+taf install dada2 1.42.0-r1
+```
 
-## Usage and command mode
+## Quick Start
+
+Place the single-end example script in `pipeline.R` beside `sample.fastq.gz` in a new writable directory. The example settings are illustrative, not recommendations.
+
+```sh
+taf-dada2-v1.42.0-r1 Rscript pipeline.R
+```
+
+Check the files your script writes. The single-end example produces `filtered.fastq.gz` and the variant table `asv.tsv`.
+
+## Usage
+
+Use `Rscript` before the script name or `dada2-runtime-info` to inspect the installed runtime.
+
+### Usage and command mode
 
 Run a script in the current working directory:
 
@@ -88,7 +85,71 @@ write.table(asv, "asv.tsv", sep = "\t", quote = FALSE)
 Use explicit thread counts and memory budgets appropriate to your inputs.
 Packaged tiny example reads test software operation, not production accuracy.
 
-## Taxonomy resources
+### TAFFISH help
+
+```sh
+taf-dada2-v1.42.0-r1 --help
+```
+
+See [this release on TAFFISH Hub](https://taffish.github.io/en/apps/dada2/1.42.0-r1/) for the original help and, where available, structured guides, parameters and command previews.
+
+## Inputs and Outputs
+
+The R script reads demultiplexed FASTQ files and determines which filtered reads, ASV tables, R objects and plots are saved. Files outside the project directory need an explicit mount.
+
+## Technical Details
+
+Release: [v1.42.0-r1](https://github.com/taffish/dada2/tree/v1.42.0-r1) · [Package manifest](https://github.com/taffish/dada2/blob/e76a5a992dbe4083e1da928bf4fe1c7109524d56/taffish.toml) · Image: `ghcr.io/taffish/dada2:1.42.0-r1`
+
+<details>
+<summary>Package overview</summary>
+
+`dada2` packages the unmodified official DADA2 R package for TAFFISH.
+
+- Command: `taf-dada2`; kind: `tool`; version: `1.42.0-r1`
+- Image: `ghcr.io/taffish/dada2:1.42.0-r1`
+- R 4.6.2 / Bioconductor 3.24; native Linux amd64 and arm64
+- Packaging: Apache-2.0; upstream LGPL metadata inconsistency is noted below
+- [Official tutorial](https://benjjneb.github.io/dada2/tutorial.html)
+
+</details>
+
+<details>
+<summary>What this app packages</summary>
+
+DADA2 1.42.0 is installed from the official Bioconductor 3.24 release archive,
+SHA256 `a686934eda0b7552401817c986d32ac04281125e9c687b0ce638989f2e0c8049`.
+The multi-platform official Bioconductor base is digest-pinned in the Dockerfile.
+Required R dependencies include Biostrings, ShortRead, Rcpp, RcppParallel and
+ggplot2. `dada2-runtime-info` prints installed runtime versions.
+Source identity, documentation and licenses are under `/opt/dada2/share`;
+R and system package inventories are under `/opt/dada2`.
+
+The base and main source are fixed, but dependency repositories can change or
+retire files. Package inventories are receipts, not a complete dependency lock
+or a promise of indefinitely identical rebuilds. A missing or changed input
+must be audited, not silently substituted or accepted by disabling checks.
+
+</details>
+
+<details>
+<summary>Scope</summary>
+
+Use ordinary R scripts for filtering, error learning, dereplication, ASV
+inference, paired-end merging, chimera removal, taxonomy/species assignment
+and upstream QC plots. This is not a new pipeline CLI and does not choose
+scientific thresholds, trimming policies or taxonomy databases for you.
+
+No production database, QIIME2, phyloseq pipeline, HTML report framework,
+Jupyter, RStudio server or unrelated graphical service is provided.
+DADA2's native plotting functions produce R/ggplot objects; save PNG/PDF in
+your script and open them outside the container. No port or browser service
+is required. The base image's RStudio service is not started.
+
+</details>
+
+<details>
+<summary>Taxonomy resources</summary>
 
 DADA2 requires user-selected FASTA for classification, not for denoising.
 There is no automatic default database or analysis-time download.
@@ -132,7 +193,7 @@ GTDB, UNITE and contributed reference sets are not automatically selected.
 A species-rank taxonomy training set is not interchangeable with an
 `assignSpecies` reference. Choose the appropriate upstream format.
 
-### Personal preparation
+#### Personal preparation
 
 Set the backend as appropriate. Disable discovery during preparation, since
 a new or recovering resource root is not yet valid. The helper requires a
@@ -169,7 +230,7 @@ HTTPS setup. For offline setup, put the original named file under project
 directory `archives/` and replace `--allow-network` with
 `--archive-dir archives`. Both paths use the same full checks.
 
-### Administrator-once shared preparation
+#### Administrator-once shared preparation
 
 An administrator can create a dedicated parent writable by a nominated
 resource maintainer, without giving ordinary users write access:
@@ -189,7 +250,7 @@ download cache; it does not chmod existing parents. All ancestors must
 permit ordinary-user traversal. Do not run recursive chmod/chown on a
 shared library. Only administrators/maintainers install; consumers read.
 
-### Discovery and offline use
+#### Discovery and offline use
 
 Discovery order is explicit `TAFFISH_DADA2_DB_PATH`, then:
 
@@ -230,7 +291,7 @@ Host paths containing colon/comma cannot use automatic mount syntax; move
 to a compatible mount path. Spaces are supported; retain shell quotes as
 shown for command arguments and mount values.
 
-### Custom references and recovery
+#### Custom references and recovery
 
 `--recipe reference.json` accepts one JSON object with exactly:
 `id, version, filename, url, checksum, size, license, attribution, purpose`.
@@ -257,7 +318,10 @@ private `.1.42.dada2-cache/install.active` claim and move a stale claim aside;
 never blindly remove it. Do not modify a root while readers/installers use it.
 Preserved diagnostics and nonzero exit status signal failed cleanup/races.
 
-## Testing and boundaries
+</details>
+
+<details>
+<summary>Testing and boundaries</summary>
 
 Build-time checks cover identity, imports and helper help only. Runtime
 checks cover single/paired reads, error learning, species/taxonomy, static
@@ -282,7 +346,13 @@ from the official Bioconductor base, not bundled production references or
 a new GUI. Build/package inventories and per-layer size receipts are retained
 by the maintainer. Published registry download sizes may differ.
 
-## License and citation
+</details>
+
+## License and Citation
+
+TAFFISH packaging: `Apache-2.0`.
+
+Upstream license information: LGPL (DESCRIPTION: LGPL-2; LICENSE: LGPL-3.0).
 
 The packaging/helper code is Apache-2.0. Upstream's DESCRIPTION says LGPL-2,
 while its included LICENSE and website identify GNU LGPL version 3. Both
@@ -299,3 +369,7 @@ Illumina amplicon data. Nature Methods 13:581–583.
 [Bioconductor release](https://bioconductor.org/packages/3.24/bioc/html/dada2.html) ·
 [Source and issues](https://github.com/benjjneb/dada2) ·
 [Taxonomy reference guide](https://benjjneb.github.io/dada2/training.html)
+
+### Citing TAFFISH
+
+Han K et al. [TAFFISH: shell-native command-level reproducibility for bioinformatics](https://doi.org/10.1093/bioinformatics/btag825). *Bioinformatics*. 2026;42(12):btag825.
