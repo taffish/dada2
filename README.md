@@ -2,9 +2,14 @@
 
 Run your own DADA2 script to process amplicon reads and produce sequence variant tables.
 
-> If you use TAFFISH in your research, please [cite the TAFFISH paper](https://doi.org/10.1093/bioinformatics/btag825).
+DADA2 is developed by the [DADA2 project](https://benjjneb.github.io/dada2/). [TAFFISH](https://taffish.com) maintains this package and its container images.
 
-**TAFFISH Tool** · `dada2` · `1.42.0-r1` · [Upstream](https://benjjneb.github.io/dada2/) · [TAFFISH Hub](https://taffish.github.io/en/apps/dada2/1.42.0-r1/)
+> If you find TAFFISH useful in your research, please [cite our paper](https://doi.org/10.1093/bioinformatics/btag825).
+
+**TAFFISH Tool** · `dada2` · `1.42.0-r1`
+
+📖 **Documentation** — Find installation instructions and package help on [TAFFISH Hub](https://taffish.github.io/en/apps/dada2/1.42.0-r1/).\
+📦 **Container images** — Available on [Docker Hub](https://hub.docker.com/r/taffish/dada2) and [GHCR](https://github.com/taffish/dada2/pkgs/container/dada2).
 
 **[Installation](#installation) · [Quick Start](#quick-start) · [Usage](#usage) · [Inputs and Outputs](#inputs-and-outputs) · [Technical Details](#technical-details) · [Citation](#license-and-citation)**
 
